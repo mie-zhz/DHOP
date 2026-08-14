@@ -1,0 +1,73 @@
+# DHOP — Dual-Harness Observable Prompt Optimization for generative NER.
+#
+# This is a minimal standalone configuration. Copy to your own and adjust the
+# model endpoints / budget. Connection values are read from environment
+# variables (see .env.example); the *_env keys below name those variables.
+
+# Seed prompt for the baseline candidate. Per-dataset seeds live under prompts/.
+prompt: prompts/crossner_ai.md
+
+# Experiment protocol.
+experiment:
+  # Random seed: selects the seeded data split (data/seed_{seed}/) and seeds
+  # method-side randomness. Paper protocol uses seeds 2026-2030.
+  seed: 2026
+  # Budget control mode:
+  # - inference_calls: cap task-inference calls at budget.max_inference_calls
+  #   (the paper's controlled budget, default 2000).
+  # - optimizer_cost: cap optimizer USD cost at budget.max_optimizer_cost_usd;
+  #   the inference-call limit becomes budget.safety_max_inference_calls.
+  budget_mode: inference_calls
+
+budget:
+  max_inference_calls: 2000
+  max_optimizer_cost_usd: null
+  safety_max_inference_calls: 100000
+  # Optimizer token pricing, USD per 1M tokens (paper Sec. 4.5 defaults).
+  pricing:
+    cached_input_usd_per_m: 0.0028
+    uncached_input_usd_per_m: 0.14
+    output_usd_per_m: 0.28
+
+
+# Dataset adapter. Use dhop/inference/adapter.py with --dataset <name>, or point
+# this at a custom adapter module exposing an Adapter class.
+dataset:
+  name: dhop/inference/adapter.py
+
+method_params:
+  inner_harness:
+    # Rolling evaluation window over the optimization set per iteration.
+    # 1.0 = evaluate the full optimization set every iteration.
+    eval_sample_ratio: 1.0
+
+# Inner inference model (OpenAI-compatible API, e.g. a locally served Qwen).
+llm:
+  model_env: INFERENCE_MODEL
+  base_url_env: INFERENCE_API_BASE
+  api_key_env: INFERENCE_API_KEY
+  temperature: 0.0
+  concurrency: 50
+  max_tokens: 4096
+  max_retries: 4
+  retry_base_delay: 10.0
+  timeout: 180
+
+# Outer optimization model (Anthropic Messages API).
+outer_harness:
+  provider: anthropic
+  model_env: DHOP_OPTIMIZER_MODEL
+  base_url_env: DHOP_OPTIMIZER_API_BASE
+  api_key_env: DHOP_OPTIMIZER_API_KEY
+  max_tokens: 8192
+  task_prompt: prompts/meta_prompt.md
+  learn_prompt: prompts/meta_prompt_2.md
+  system_prompt: prompts/system.md
+  enable_thinking: false
+  api_retry_limit: 3
+  completion_retry_limit: 2
+  max_tool_iterations: 100
+
+storage:
+  runtime_dir: ./runtime
+  persistent_dir: ./persistent
