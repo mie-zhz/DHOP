@@ -24,6 +24,11 @@ Each round follows a **Propose → Evaluate → Learn** loop, and between rounds
 the agent's conversation history is summarized to keep it within the model
 context window.
 
+> **Scope of this repository:** code only. It provides the full pipeline from
+> dataset download and processing through to reproducing the optimization runs;
+> datasets and run artifacts are generated locally by the scripts below and are
+> not included in (or uploaded to) the repository.
+
 ## Installation
 
 ```bash
@@ -124,7 +129,12 @@ python -m dhop --config config.yaml --dataset bc5cdr \
 ```
 
 Results are written under `runtime/` during optimization and archived to
-`persistent/run_<id>/` when the run completes. Budget accounting (seed, budget
+`persistent/run_<id>/` when the run completes. These directories are **run
+artifacts generated locally when you execute the pipeline** — they are not part
+of this repository, and no datasets, run outputs, or result artifacts are
+distributed with the code. The repository provides everything needed to go from
+raw data to reproduction: dataset download, seeded splitting, and the
+optimization pipeline itself. Budget accounting (seed, budget
 mode, actual inference calls, optimizer token usage and USD cost, stop reason)
 is written to `persistent/run_<id>/inference_call_counts.json`.
 
@@ -160,8 +170,9 @@ Note that a fixed seed does not eliminate server-side LLM nondeterminism.
 
 ## Shared evidence store layout
 
-The runtime directory *is* the shared evidence store `𝒮`. Its fixed layout is
-the only contract between the two harnesses:
+When you run the pipeline, the generated `runtime/` directory *is* the shared
+evidence store `𝒮`. Its fixed layout is the only contract between the two
+harnesses:
 
 ```
 runtime/

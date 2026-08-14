@@ -32,11 +32,11 @@ from dhop.data.sampling import DATASETS, DATASET_DIRS
 DEFAULT_HF_IDS = {
     "bc5cdr": ("bigbio/bc5cdr", "bc5cdr_cleaned"),
     "conll2003": ("conll2003", None),
-    "cross_ner_ai": ("datahuman/cross_ner", "ai"),
-    "cross_ner_literature": ("datahuman/cross_ner", "literature"),
-    "cross_ner_music": ("datahuman/cross_ner", "music"),
-    "cross_ner_politics": ("datahuman/cross_ner", "politics"),
-    "cross_ner_science": ("datahuman/cross_ner", "science"),
+    "cross_ner_ai": ("DFKI-SLT/cross_ner", "ai"),
+    "cross_ner_literature": ("DFKI-SLT/cross_ner", "literature"),
+    "cross_ner_music": ("DFKI-SLT/cross_ner", "music"),
+    "cross_ner_politics": ("DFKI-SLT/cross_ner", "politics"),
+    "cross_ner_science": ("DFKI-SLT/cross_ner", "science"),
     "few-nerd": ("DFKI-SLT/few-nerd", "supervised"),
 }
 
